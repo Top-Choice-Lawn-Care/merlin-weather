@@ -160,11 +160,20 @@ export default function HomePage() {
                 ))}
               </div>
 
-              {/* Radar placeholder */}
-              <div className="rounded-2xl border border-purple-myst/20 bg-navy-light/30 p-8 text-center mt-6">
-                <div className="text-3xl mb-2">🔮</div>
-                <p className="font-cinzel text-purple-glow text-sm">Radar — Coming Soon</p>
-                <p className="text-mist text-xs mt-1">Merlin is gazing into the crystal ball</p>
+              {/* Radar */}
+              <div className="rounded-2xl border border-purple-myst/30 overflow-hidden mt-6">
+                <div className="flex items-center gap-2 px-4 py-2.5 bg-navy-light/80 border-b border-purple-myst/20">
+                  <span className="text-lg">🔮</span>
+                  <span className="font-cinzel text-purple-glow text-sm font-semibold">Radar</span>
+                  <span className="text-mist text-xs ml-auto">Powered by Windy</span>
+                </div>
+                <iframe
+                  src={`https://embed.windy.com/embed2.html?lat=${city.lat}&lon=${city.lon}&zoom=7&level=surface&overlay=rain&menu=&message=&marker=true&calendar=&pressure=&type=map&location=coordinates&detail=&metricWind=mph&metricTemp=%C2%B0F&radarRange=-1`}
+                  className="w-full"
+                  style={{ height: '420px', border: 'none' }}
+                  loading="lazy"
+                  title="Radar"
+                />
               </div>
 
               {/* Footer */}
