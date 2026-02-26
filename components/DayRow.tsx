@@ -44,7 +44,7 @@ export default function DayRow({ day, index, unit }: Props) {
           </div>
           <div className="text-xs text-mist">chance</div>
         </div>
-        <div className="text-right hidden sm:block">
+        <div className="text-right w-12 shrink-0">
           <div className={`text-sm font-bold font-cinzel ${rainColor}`}>
             {unit === 'F' ? `${mmToInches(day.precipSum)}"` : `${day.precipSum.toFixed(1)}mm`}
           </div>

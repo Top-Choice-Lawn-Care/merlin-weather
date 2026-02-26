@@ -7,7 +7,7 @@ import DayRow from '@/components/DayRow'
 import SearchBar from '@/components/SearchBar'
 
 const AUSTIN = { lat: 30.2672, lon: -97.7431, name: 'Austin, TX' }
-const PULL_THRESHOLD = 80
+const PULL_THRESHOLD = 72
 
 function Stars() {
   const stars = Array.from({ length: 80 }, (_, i) => ({
@@ -38,13 +38,10 @@ export default function HomePage() {
   const [unit, setUnit] = useState<'F' | 'C'>('F')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-
-  // Pull-to-refresh state
   const [pullY, setPullY] = useState(0)
-  const [isPulling, setIsPulling] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const touchStartY = useRef(0)
-  const mainRef = useRef<HTMLDivElement>(null)
+  const pulling = useRef(false)
 
   const loadWeather = useCallback(async (lat: number, lon: number, isRefresh = false) => {
     if (!isRefresh) setLoading(true)
@@ -65,43 +62,47 @@ export default function HomePage() {
     loadWeather(city.lat, city.lon)
   }, [city, loadWeather])
 
-  // Pull-to-refresh touch handlers
+  // Pull-to-refresh — works in PWA/standalone mode
   useEffect(() => {
-    const el = mainRef.current
-    if (!el) return
+    const getScrollTop = () =>
+      document.documentElement.scrollTop || document.body.scrollTop || window.scrollY || 0
 
     const onTouchStart = (e: TouchEvent) => {
-      if (window.scrollY === 0) {
+      if (getScrollTop() === 0) {
         touchStartY.current = e.touches[0].clientY
-        setIsPulling(true)
+        pulling.current = true
       }
     }
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!isPulling) return
+      if (!pulling.current) return
       const dy = e.touches[0].clientY - touchStartY.current
-      if (dy > 0 && window.scrollY === 0) {
-        setPullY(Math.min(dy * 0.5, PULL_THRESHOLD + 20))
+      if (dy > 0 && getScrollTop() === 0) {
+        e.preventDefault()
+        setPullY(Math.min(dy * 0.45, PULL_THRESHOLD + 24))
       }
     }
 
     const onTouchEnd = () => {
-      if (pullY >= PULL_THRESHOLD) {
-        loadWeather(city.lat, city.lon, true)
-      }
-      setPullY(0)
-      setIsPulling(false)
+      if (!pulling.current) return
+      pulling.current = false
+      setPullY(prev => {
+        if (prev >= PULL_THRESHOLD) {
+          loadWeather(city.lat, city.lon, true)
+        }
+        return 0
+      })
     }
 
-    el.addEventListener('touchstart', onTouchStart, { passive: true })
-    el.addEventListener('touchmove', onTouchMove, { passive: true })
-    el.addEventListener('touchend', onTouchEnd)
+    document.addEventListener('touchstart', onTouchStart, { passive: true })
+    document.addEventListener('touchmove', onTouchMove, { passive: false })
+    document.addEventListener('touchend', onTouchEnd)
     return () => {
-      el.removeEventListener('touchstart', onTouchStart)
-      el.removeEventListener('touchmove', onTouchMove)
-      el.removeEventListener('touchend', onTouchEnd)
+      document.removeEventListener('touchstart', onTouchStart)
+      document.removeEventListener('touchmove', onTouchMove)
+      document.removeEventListener('touchend', onTouchEnd)
     }
-  }, [isPulling, pullY, city, loadWeather])
+  }, [city, loadWeather])
 
   const handleCitySelect = (result: GeoResult) => {
     setCity({
@@ -113,7 +114,17 @@ export default function HomePage() {
     })
   }
 
-  const windyUrl = `https://embed.windy.com/embed2.html?lat=${city.lat}&lon=${city.lon}&detailLat=${city.lat}&detailLon=${city.lon}&zoom=7&level=surface&overlay=radar&product=radar&menu=&message=true&marker=true&calendar=&pressure=&type=map&location=coordinates&detail=&metricWind=mph&metricTemp=F&radarRange=-1`
+  // Windy embed — rainAccu overlay is more reliable than radar in all regions
+  const windyUrl =
+    `https://embed.windy.com/embed2.html` +
+    `?lat=${city.lat}&lon=${city.lon}` +
+    `&detailLat=${city.lat}&detailLon=${city.lon}` +
+    `&zoom=7&level=surface&overlay=rainAccu` +
+    `&menu=&message=true&marker=true&calendar=&pressure=` +
+    `&type=map&location=coordinates&detail=` +
+    `&metricWind=mph&metricTemp=F&radarRange=-1`
+
+  const pullTriggered = pullY >= PULL_THRESHOLD
 
   return (
     <>
@@ -140,18 +151,19 @@ export default function HomePage() {
         </header>
 
         {/* Pull-to-refresh indicator */}
-        <div
-          className="flex items-center justify-center overflow-hidden transition-all duration-200"
-          style={{ height: refreshing ? 48 : pullY > 0 ? pullY : 0 }}
-        >
-          <span className={`font-cinzel text-purple-glow text-sm ${refreshing ? 'animate-pulse' : ''}`}>
-            {refreshing ? '✦ Refreshing…' : pullY >= PULL_THRESHOLD ? '↑ Release to refresh' : '↓ Pull to refresh'}
-          </span>
-        </div>
+        {(pullY > 0 || refreshing) && (
+          <div
+            className="flex items-center justify-center transition-all duration-150"
+            style={{ height: refreshing ? 44 : pullY }}
+          >
+            <span className={`font-cinzel text-sm ${pullTriggered ? 'text-teal-glow' : 'text-purple-glow'} ${refreshing ? 'animate-pulse' : ''}`}>
+              {refreshing ? '✦ Refreshing…' : pullTriggered ? '✦ Release' : '↓ Pull to refresh'}
+            </span>
+          </div>
+        )}
 
         {/* Main content */}
-        <main ref={mainRef} className="max-w-3xl mx-auto px-4 py-6 space-y-4">
-
+        <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
           {loading && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <div className="text-5xl animate-float mb-4">🧙</div>
@@ -164,10 +176,8 @@ export default function HomePage() {
             <div className="text-center py-20">
               <div className="text-4xl mb-4">⚗️</div>
               <p className="font-cinzel text-red-400 text-lg">{error}</p>
-              <button
-                onClick={() => loadWeather(city.lat, city.lon)}
-                className="mt-4 px-4 py-2 border border-purple-myst/40 rounded-lg text-sm text-purple-glow hover:bg-purple-myst/20 transition-colors"
-              >
+              <button onClick={() => loadWeather(city.lat, city.lon)}
+                className="mt-4 px-4 py-2 border border-purple-myst/40 rounded-lg text-sm text-purple-glow hover:bg-purple-myst/20 transition-colors">
                 Try Again
               </button>
             </div>
@@ -183,15 +193,15 @@ export default function HomePage() {
                 cityName={city.name}
               />
 
-              <div className="flex items-center gap-3 px-4 text-xs text-mist uppercase tracking-widest">
-                <div className="w-28 md:w-36">Day</div>
-                <div className="flex-1">Conditions</div>
-                <div className="flex items-center gap-3 md:gap-5">
-                  <div className="w-10 text-right">Chance</div>
-                  <div className="w-12 text-right hidden sm:block">Rain</div>
-                </div>
-                <div className="w-16 text-right hidden md:block">Wind</div>
-                <div className="w-20 text-right">Hi / Lo</div>
+              {/* Column headers */}
+              <div className="flex items-center gap-2 px-4 text-xs text-mist uppercase tracking-widest">
+                <div className="w-28 md:w-36 shrink-0">Day</div>
+                <div className="w-6 shrink-0"></div>
+                <div className="flex-1 hidden md:block">Conditions</div>
+                <div className="w-14 text-right shrink-0">Chance</div>
+                <div className="w-12 text-right shrink-0">Rain</div>
+                <div className="w-14 text-right shrink-0 hidden md:block">Wind</div>
+                <div className="w-20 text-right shrink-0">Hi / Lo</div>
               </div>
 
               <div className="space-y-1.5">

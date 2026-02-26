@@ -6,6 +6,7 @@
 
 html, body {
   background-color: #0a0d1a;
+  overscroll-behavior-y: none;
 }
 
 /* Star field */
