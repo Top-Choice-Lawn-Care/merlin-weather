@@ -9,15 +9,16 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        cinzel: ['Cinzel', 'serif'],
+        display: ['Oswald', 'sans-serif'],
         sans: ['Inter', 'sans-serif'],
       },
       colors: {
-        midnight: '#0a0d1a',
-        navy: '#0f1629',
-        'navy-light': '#1a2344',
-        'purple-myst': '#7c3aed',
-        'purple-glow': '#a855f7',
+        midnight: '#080f08',
+        navy: '#0d1a0d',
+        'navy-light': '#142414',
+        'green-brand': '#16a34a',
+        'green-glow': '#4ade80',
+        'green-muted': '#86efac',
         teal: '#14b8a6',
         'teal-glow': '#2dd4bf',
         'star-white': '#e2e8f0',
@@ -25,12 +26,12 @@ const config: Config = {
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'night-sky': 'radial-gradient(ellipse at top, #1a2344 0%, #0a0d1a 70%)',
+        'night-sky': 'radial-gradient(ellipse at top, #142414 0%, #080f08 70%)',
       },
       boxShadow: {
-        'glow-purple': '0 0 20px rgba(168, 85, 247, 0.3)',
+        'glow-green': '0 0 20px rgba(74, 222, 128, 0.25)',
         'glow-teal': '0 0 20px rgba(45, 212, 191, 0.3)',
-        'glow-sm': '0 0 10px rgba(168, 85, 247, 0.2)',
+        'glow-sm': '0 0 10px rgba(74, 222, 128, 0.15)',
       },
       animation: {
         'twinkle': 'twinkle 3s ease-in-out infinite',

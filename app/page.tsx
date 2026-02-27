@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
+import Image from 'next/image'
 import { fetchWeather, WeatherData, GeoResult } from '@/lib/weather'
 import WeatherCard from '@/components/WeatherCard'
 import DayRow from '@/components/DayRow'
@@ -10,13 +11,13 @@ const AUSTIN = { lat: 30.2672, lon: -97.7431, name: 'Austin, TX' }
 const PULL_THRESHOLD = 72
 
 function Stars() {
-  const stars = Array.from({ length: 80 }, (_, i) => ({
+  const stars = Array.from({ length: 60 }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
     top: Math.random() * 100,
     duration: 2 + Math.random() * 4,
     delay: Math.random() * 5,
-    opacity: 0.3 + Math.random() * 0.7,
+    opacity: 0.2 + Math.random() * 0.5,
     size: Math.random() > 0.9 ? 3 : 2,
   }))
   return (
@@ -51,7 +52,7 @@ export default function HomePage() {
       const data = await fetchWeather(lat, lon)
       setWeather(data)
     } catch {
-      setError('The crystal ball is cloudy. Try again.')
+      setError('Weather API is down. Even Austin has bad days.')
     } finally {
       setLoading(false)
       setRefreshing(false)
@@ -114,7 +115,6 @@ export default function HomePage() {
     })
   }
 
-  // Windy embed — rainAccu overlay is more reliable than radar in all regions
   const windyUrl =
     `https://embed.windy.com/embed2.html` +
     `?lat=${city.lat}&lon=${city.lon}` +
@@ -132,18 +132,24 @@ export default function HomePage() {
       <div className="relative z-10 min-h-screen">
 
         {/* Header */}
-        <header className="border-b border-purple-myst/20 bg-midnight/80 backdrop-blur-sm sticky top-0 z-50">
+        <header className="border-b border-green-brand/20 bg-midnight/80 backdrop-blur-sm sticky top-0 z-50">
           <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-4">
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="text-2xl">🧙</span>
-              <span className="font-cinzel text-purple-glow font-semibold hidden sm:block">Merlin</span>
+            <div className="flex items-center shrink-0">
+              <Image
+                src="/tc-logo.jpg"
+                alt="Top Choice Lawn Care"
+                width={120}
+                height={29}
+                className="object-contain"
+                priority
+              />
             </div>
             <div className="flex-1">
               <SearchBar onSelect={handleCitySelect} />
             </div>
             <button
               onClick={() => setUnit(u => u === 'F' ? 'C' : 'F')}
-              className="shrink-0 px-3 py-1.5 rounded-lg border border-purple-myst/40 text-sm font-cinzel text-purple-glow hover:bg-purple-myst/20 hover:shadow-glow-sm transition-all"
+              className="shrink-0 px-3 py-1.5 rounded-lg border border-green-brand/40 text-sm font-display text-green-glow hover:bg-green-brand/20 hover:shadow-glow-sm transition-all"
             >
               °{unit}<span className="text-mist ml-1 text-xs">/ °{unit === 'F' ? 'C' : 'F'}</span>
             </button>
@@ -156,8 +162,8 @@ export default function HomePage() {
             className="flex items-center justify-center transition-all duration-150"
             style={{ height: refreshing ? 44 : pullY }}
           >
-            <span className={`font-cinzel text-sm ${pullTriggered ? 'text-teal-glow' : 'text-purple-glow'} ${refreshing ? 'animate-pulse' : ''}`}>
-              {refreshing ? '✦ Refreshing…' : pullTriggered ? '✦ Release' : '↓ Pull to refresh'}
+            <span className={`font-display text-sm ${pullTriggered ? 'text-teal-glow' : 'text-green-glow'} ${refreshing ? 'animate-pulse' : ''}`}>
+              {refreshing ? '🌿 Updating…' : pullTriggered ? '🌿 Release' : '↓ Pull to refresh'}
             </span>
           </div>
         )}
@@ -166,18 +172,18 @@ export default function HomePage() {
         <main className="max-w-3xl mx-auto px-4 py-6 space-y-4">
           {loading && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="text-5xl animate-float mb-4">🧙</div>
-              <p className="font-cinzel text-purple-glow text-lg">Consulting the stars…</p>
+              <div className="text-5xl animate-float mb-4">🌿</div>
+              <p className="font-display text-green-glow text-lg tracking-wide">Checking if it&apos;s safe to mow…</p>
               <p className="text-mist text-sm mt-1">{city.name}</p>
             </div>
           )}
 
           {error && (
             <div className="text-center py-20">
-              <div className="text-4xl mb-4">⚗️</div>
-              <p className="font-cinzel text-red-400 text-lg">{error}</p>
+              <div className="text-4xl mb-4">⛈️</div>
+              <p className="font-display text-red-400 text-lg">{error}</p>
               <button onClick={() => loadWeather(city.lat, city.lon)}
-                className="mt-4 px-4 py-2 border border-purple-myst/40 rounded-lg text-sm text-purple-glow hover:bg-purple-myst/20 transition-colors">
+                className="mt-4 px-4 py-2 border border-green-brand/40 rounded-lg text-sm text-green-glow hover:bg-green-brand/20 transition-colors">
                 Try Again
               </button>
             </div>
@@ -211,11 +217,11 @@ export default function HomePage() {
               </div>
 
               {/* Radar */}
-              <div className="rounded-2xl border border-purple-myst/30 overflow-hidden mt-6">
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-navy-light/80 border-b border-purple-myst/20">
-                  <span className="text-lg">🔮</span>
-                  <span className="font-cinzel text-purple-glow text-sm font-semibold">Radar</span>
-                  <span className="text-mist text-xs ml-auto">Powered by Windy</span>
+              <div className="rounded-2xl border border-green-brand/30 overflow-hidden mt-6">
+                <div className="flex items-center gap-2 px-4 py-2.5 bg-navy-light/80 border-b border-green-brand/20">
+                  <span className="text-lg">🌧️</span>
+                  <span className="font-display text-green-glow text-sm font-semibold tracking-wide">Storm Tracker</span>
+                  <span className="text-mist text-xs ml-auto">Know before your crew goes · Windy</span>
                 </div>
                 <iframe
                   key={`${city.lat}-${city.lon}`}
@@ -223,17 +229,16 @@ export default function HomePage() {
                   className="w-full"
                   style={{ height: '420px', border: 'none' }}
                   loading="lazy"
-                  title="Radar"
+                  title="Storm Tracker"
                   allowFullScreen
                 />
               </div>
 
               <p className="text-center text-mist text-xs pb-6">
-                Powered by{' '}
-                <a href="https://open-meteo.com" className="text-teal-glow hover:underline" target="_blank" rel="noopener noreferrer">
-                  Open-Meteo
+                Because guessing if it&apos;ll rain mid-job gets expensive. ·{' '}
+                <a href="https://topchoiceaustin.com" className="text-green-glow hover:underline" target="_blank" rel="noopener noreferrer">
+                  topchoiceaustin.com
                 </a>
-                {' '}· Forged in Avalon
               </p>
             </>
           )}
